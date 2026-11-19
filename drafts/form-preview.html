@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- ЧЕРНОВИК: локальный прототип. Не выгружать на хостинг без проверки. -->
   <meta name="robots" content="noindex, nofollow" />
+  <!-- Ключ Web3Forms публичный. Заменить YOUR_WEB3FORMS_ACCESS_KEY после создания ключа. -->
+  <meta name="web3forms-key" content="YOUR_WEB3FORMS_ACCESS_KEY" />
   <title>Прототип формы заявки — РИС-Дизайн</title>
   <meta name="description" content="Локальный прототип формы заявки и квиза РИС-Дизайн. Проверка отправки, валидации и мобильной версии без публикации на сайте." />
   <link rel="icon" href="../media/favicon.ico" sizes="any" />
@@ -112,7 +114,10 @@
             <h2>Заявка на проект</h2>
             <p class="form-intro">Основная форма. Отправляет заявку на почту и показывает запасной вариант, если сервис недоступен.</p>
 
-            <form id="leadForm" data-endpoint="https://formsubmit.co/ajax/ris89171647077@gmail.com" method="POST">
+            <form id="leadForm" data-endpoint="https://api.web3forms.com/submit" action="https://api.web3forms.com/submit" method="POST">
+              <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY" />
+              <input type="hidden" name="subject" value="Заявка с сайта РИС-Дизайн" />
+              <input type="hidden" name="from_name" value="РИС-Дизайн" />
               <div class="field">
                 <label for="leadName">Как вас зовут</label>
                 <input id="leadName" name="name" type="text" autocomplete="name" placeholder="Ваше имя" required maxlength="80" />
@@ -135,8 +140,8 @@
                 <span>Согласен с <a href="../personal.html" target="_blank" rel="noopener">обработкой персональных данных</a>.</span>
               </label>
               <div class="hidden-hp" aria-hidden="true">
-                <label for="leadCompany">Компания</label>
-                <input id="leadCompany" name="_honey" type="text" tabindex="-1" autocomplete="off" />
+                <label for="leadCompany">Не заполняйте это поле</label>
+                <input id="leadCompany" name="botcheck" type="checkbox" tabindex="-1" />
               </div>
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit" id="leadSubmit">Отправить заявку</button>
@@ -165,6 +170,10 @@
             <div class="quiz-bar"><span id="qBar"></span></div>
 
             <form id="quizForm">
+              <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY" />
+              <input type="hidden" name="subject" value="Заявка из квиза — РИС-Дизайн" />
+              <input type="hidden" name="from_name" value="РИС-Дизайн" />
+              <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px" />
               <h3 class="quiz-question" id="qQuestion" aria-live="polite">Какой объект?</h3>
               <div class="quiz-options" id="qOptions"></div>
               <div class="quiz-nav">
@@ -203,8 +212,9 @@
         <div class="proto-note">
           <b>Как проверить локально.</b> Запустите <code>python3 drafts/mock-form-server.py 8100</code> и откройте
           <code>http://localhost:8100/drafts/form-preview.html?endpoint=/api/lead</code>.
-          Заявки складываются в <code>/tmp/opencode/leads.jsonl</code>. Для проверки реального сервиса уберите параметр
-          <code>endpoint</code> — форма возьмёт адрес из <code>data-endpoint</code>.
+          Заявки складываются в <code>/tmp/opencode/leads.jsonl</code>. Для реальной отправки через Web3Forms
+          замените <code>YOUR_WEB3FORMS_ACCESS_KEY</code> в <code>&lt;meta name="web3forms-key"&gt;</code> и в двух скрытых полях,
+          затем уберите параметр <code>endpoint</code>.
         </div>
       </div>
     </section>
@@ -243,6 +253,7 @@
       var PHONE = '+79171647077';
       var EMAIL = 'ris89171647077@gmail.com';
       var TELEGRAM = 'https://t.me/+79171647077';
+      var ACCESS_KEY = (document.querySelector('meta[name="web3forms-key"]') || {}).content || '';
 
       function endpointFor(form) {
         var params = new URLSearchParams(window.location.search);
@@ -255,9 +266,9 @@
           if (typeof value === 'string' && value.trim()) data[key] = value.trim();
         });
         Object.keys(extra || {}).forEach(function (key) { data[key] = extra[key]; });
-        data._subject = 'Заявка с сайта РИС-Дизайн';
-        data._template = 'table';
-        data._captcha = 'false';
+        data.access_key = ACCESS_KEY;
+        data.subject = 'Заявка с сайта РИС-Дизайн';
+        data.from_name = 'РИС-Дизайн';
         data.page = window.location.pathname;
         return data;
       }
@@ -265,6 +276,13 @@
       function postLead(endpoint, payload) {
         if (!endpoint || endpoint.indexOf('YOUR_') !== -1) {
           return Promise.reject(new Error('Адрес отправки не настроен.'));
+        }
+        if (payload.botcheck) {
+          return Promise.reject(new Error('Заявка отклонена как спам.'));
+        }
+        if (endpoint.indexOf('web3forms.com') !== -1 &&
+            (!payload.access_key || payload.access_key.indexOf('YOUR_') === 0)) {
+          return Promise.reject(new Error('Ключ Web3Forms не настроен.'));
         }
         return fetch(endpoint, {
           method: 'POST',
@@ -451,9 +469,10 @@
             timing: answers.timing || '',
             channel: answers.channel || '',
             source: 'quiz-preview',
-            _subject: 'Заявка из квиза — РИС-Дизайн',
-            _template: 'table',
-            _captcha: 'false',
+            botcheck: quizForm.querySelector('[name="botcheck"]').checked ? 'on' : '',
+            access_key: ACCESS_KEY,
+            subject: 'Заявка из квиза — РИС-Дизайн',
+            from_name: 'РИС-Дизайн',
             page: window.location.pathname
           };
           var endpoint = endpointFor(quizForm);

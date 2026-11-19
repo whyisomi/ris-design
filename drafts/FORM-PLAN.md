@@ -16,12 +16,25 @@
 
 ## Решение
 
-1. Отправлять основную форму через **FormSubmit AJAX** на `ris89171647077@gmail.com`.
+1. Отправлять основную форму через **Web3Forms** на `ris89171647077@gmail.com`.
 2. Показывать понятный успех или ошибку, а при ошибке — запасной `mailto:` и ссылки на Telegram/телефон.
 3. Квиз **всегда** отправляет заявку на почту, а уже после успеха предлагает открыть выбранный мессенджер.
 4. Исправить текст WhatsApp на «Заявка с сайта РИС-Дизайн».
+5. Заявки принимает Web3Forms, ключ публичный и не требует серверной части.
 
-Почему FormSubmit: бесплатно, без регистрации и личного кабинета, работает на статическом сайте. Нужна одноразовая активация адреса.
+Почему Web3Forms: бесплатно (250 заявок в месяц), не нужен личный кабинет и сервер, ключ создаётся за минуту, письмо-активация не требуется. Ограничение: форма должна отправляться из браузера, а не с сервера.
+
+## Шаг 1. Получить ключ Web3Forms
+
+Автоматически создать ключ не удалось: Cloudflare на сайте Web3Forms не пропускает браузер без пользователя. Сделайте вручную:
+
+1. Откройте https://web3forms.com/.
+2. Нажмите **Create your Form — Free**.
+3. Укажите `ris89171647077@gmail.com`.
+4. Откройте письмо от Web3Forms и скопируйте **Access Key** (длинная строка).
+5. Пришлите ключ в чат — я подставлю его в локальный прототип и проверю реальную отправку.
+
+Ключ можно хранить в HTML: он публичный по дизайну сервиса. Секретов в нём нет.
 
 ## Что изменить в `index.html`
 
@@ -38,16 +51,18 @@
 
 ```html
 <form id="contactForm"
-      action="https://formsubmit.co/ris89171647077@gmail.com"
+      action="https://api.web3forms.com/submit"
       method="POST"
-      data-endpoint="https://formsubmit.co/ajax/ris89171647077@gmail.com">
-  <input type="hidden" name="_subject" value="Заявка с сайта РИС-Дизайн" />
-  <input type="hidden" name="_template" value="table" />
-  <input type="hidden" name="_captcha" value="false" />
-  <input type="text" name="_honey" class="form-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      data-endpoint="https://api.web3forms.com/submit">
+  <input type="hidden" name="access_key" value="ВАШ_КЛЮЧ_WEB3FORMS" />
+  <input type="hidden" name="subject" value="Заявка с сайта РИС-Дизайн" />
+  <input type="hidden" name="from_name" value="РИС-Дизайн" />
+  <!-- необязательно: копия заявки на второй ящик -->
+  <!-- <input type="hidden" name="ccemail" value="isomiwhywhy@gmail.com" /> -->
+  <input type="checkbox" name="botcheck" class="form-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
 ```
 
-`action` нужен для случая без JavaScript, `data-endpoint` — для AJAX.
+`action` нужен для случая без JavaScript, `data-endpoint` — для AJAX. `botcheck` — ловушка для ботов: человек её не видит, а если отметит — Web3Forms отклонит заявку.
 
 Кнопке добавить `id="contactSubmit"`, после кнопки — статус:
 
@@ -96,6 +111,8 @@ window.risLead = (function () {
   const form = document.getElementById('contactForm');
   const endpoint = params.get('endpoint') ||
     (form && form.getAttribute('data-endpoint')) || '';
+  const keyInput = document.querySelector('input[name="access_key"]');
+  const ACCESS_KEY = keyInput ? keyInput.value : '';
   const EMAIL = 'ris89171647077@gmail.com';
   const PHONE = '+79171647077';
   const TELEGRAM = 'https://t.me/+79171647077';
@@ -103,6 +120,13 @@ window.risLead = (function () {
   function send(payload) {
     if (!endpoint || endpoint.indexOf('YOUR_') !== -1) {
       return Promise.reject(new Error('Адрес отправки не настроен.'));
+    }
+    if (payload.botcheck) {
+      return Promise.reject(new Error('Заявка отклонена как спам.'));
+    }
+    if (endpoint.indexOf('web3forms.com') !== -1 &&
+        (!payload.access_key || payload.access_key.indexOf('YOUR_') === 0)) {
+      return Promise.reject(new Error('Ключ Web3Forms не настроен.'));
     }
     return fetch(endpoint, {
       method: 'POST',
@@ -131,7 +155,14 @@ window.risLead = (function () {
       '&body=' + encodeURIComponent(lines.join('\n'));
   }
 
-  return { endpoint: endpoint, send: send, mailto: mailto, PHONE: PHONE, TELEGRAM: TELEGRAM };
+  return {
+    endpoint: endpoint,
+    accessKey: ACCESS_KEY,
+    send: send,
+    mailto: mailto,
+    PHONE: PHONE,
+    TELEGRAM: TELEGRAM
+  };
 })();
 ```
 
@@ -151,10 +182,13 @@ window.risLead = (function () {
   function payloadFrom() {
     const data = {};
     new FormData(form).forEach(function (value, key) {
-      if (typeof value === 'string' && value.trim() && key !== '_honey') {
+      if (typeof value === 'string' && value.trim()) {
         data[key] = value.trim();
       }
     });
+    data.access_key = helper.accessKey;
+    data.subject = 'Заявка с сайта РИС-Дизайн';
+    data.from_name = 'РИС-Дизайн';
     data.source = 'contact-form';
     data.page = location.pathname;
     return data;
@@ -233,9 +267,9 @@ const payload = {
   timing: answers.timing || '',
   channel: answers.channel || '',
   source: 'quiz',
-  _subject: 'Заявка из квиза — РИС-Дизайн',
-  _template: 'table',
-  _captcha: 'false',
+  access_key: window.risLead.accessKey,
+  subject: 'Заявка из квиза — РИС-Дизайн',
+  from_name: 'РИС-Дизайн',
   page: location.pathname
 };
 
@@ -280,36 +314,24 @@ function messengerButton(channel, phone) {
 }
 ```
 
-## Активация FormSubmit
+## Порядок активации
 
-FormSubmit отправляет письмо активации на адрес, указанный в форме.
+1. Получить Access Key на `ris89171647077@gmail.com` (см. шаг 1).
+2. Подставить ключ в локальный `drafts/form-preview.html` вместо `YOUR_WEB3FORMS_ACCESS_KEY` (в meta и в двух скрытых полях).
+3. Отправить тестовую заявку с локального сервера без параметра `endpoint` — форма пойдёт в реальный Web3Forms.
+4. Проверить письмо на `ris89171647077@gmail.com` (и «Спам»).
+5. Только после этого переносить изменения в `index.html` и выгружать на хостинг.
+6. Отправить тестовую заявку с production и проверить доставку.
 
-1. Выгрузить обновлённый `index.html` на хостинг (когда будет разрешено).
-2. Отправить тестовую заявку с сайта.
-3. Открыть `ris89171647077@gmail.com` (проверить «Спам» и «Промоакции»).
-4. Найти письмо от FormSubmit и нажать **Activate Form**.
-5. Отправить тестовую заявку ещё раз — письмо должно прийти.
-6. Проверить, что заявка не попала в спам, и при необходимости добавить отправителя в контакты.
-
-Пока форма не активирована, FormSubmit возвращает `success: false`. Код покажет запасной вариант с `mailto:`, поэтому заявка не потеряется молча.
-
-### Если нет доступа к рабочей почте
-
-Вариант А: активировать FormSubmit на `isomiwhywhy@gmail.com` и настроить пересылку на рабочую почту (потребуется подтверждение пересылки).
-
-Вариант Б: использовать Formspree/Web3Forms с аккаунтом, к которому есть доступ, и заменить только `data-endpoint` и `action`.
-
-## Проверка
-
-Локально:
+Пока ключа нет, локальные тесты идут через мок-сервер:
 
 ```bash
 python3 drafts/mock-form-server.py 8100
 ```
 
-Открыть `http://localhost:8100/index.html?endpoint=/api/lead` (после переноса изменений в `index.html`). Заявки — в `/tmp/opencode/leads.jsonl`.
+Открыть `http://localhost:8100/drafts/form-preview.html?endpoint=/api/lead`. Заявки — в `/tmp/opencode/leads.jsonl`.
 
-Проверить:
+## Проверка
 
 - [ ] основная форма отправляется и показывает успех;
 - [ ] пустые обязательные поля не отправляются;
@@ -317,7 +339,15 @@ python3 drafts/mock-form-server.py 8100
 - [ ] квиз сохраняет заявку до перехода в мессенджер;
 - [ ] в WhatsApp нет текста «Обращение из Яндекс Карт»;
 - [ ] на 390 px нет горизонтального переполнения;
-- [ ] цели Метрики `contact_submit` и `quiz_submit` срабатывают только при успехе.
+- [ ] цели Метрики `contact_submit` и `quiz_submit` срабатывают только при успехе;
+- [ ] письмо не попадает в спам; при необходимости добавить отправителя Web3Forms в контакты.
+
+## Если Web3Forms не подойдёт
+
+Запасные варианты:
+
+- **Formspree** — форма в личном кабинете, бесплатно 50 заявок/мес. Нужен аккаунт на доступный ящик.
+- **FormSubmit** — бесплатно, но требуется письмо активации на адрес получателя. Сейчас `ris89171647077@gmail.com` недоступен, поэтому вариант заблокирован.
 
 ## Откат
 

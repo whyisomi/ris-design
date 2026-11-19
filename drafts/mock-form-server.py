@@ -47,6 +47,13 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             data = {k: v[0] for k, v in parse_qs(raw).items()}
 
+        if data.get("botcheck"):
+            self._send_json(400, {
+                "success": "false",
+                "message": "Заявка отклонена как спам (botcheck).",
+            })
+            return
+
         os.makedirs(os.path.dirname(LEADS), exist_ok=True)
         with open(LEADS, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(data, ensure_ascii=False) + "\n")
