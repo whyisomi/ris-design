@@ -12,6 +12,7 @@
     .hero h1{font-size:clamp(28px,3.6vw,44px);margin-bottom:10px}
     .hero .lead{margin-bottom:0}
     .preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .preview-grid--2{grid-template-columns:repeat(2,1fr)}
     .preview-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow-sm)}
     .preview-card .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2);margin-bottom:10px}
     .preview-card h2{font-size:21px;margin:0 0 8px}
@@ -19,7 +20,7 @@
     .preview-card .btn{align-self:flex-start}
     .preview-note{margin-top:26px;color:var(--muted);font-size:14px}
     .preview-note code{background:#efe9df;color:#3a3a3a;padding:2px 6px;border-radius:6px;font-size:13px}
-    @media (max-width:980px){.preview-grid{grid-template-columns:1fr}}
+    @media (max-width:980px){.preview-grid,.preview-grid--2{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -33,6 +34,7 @@
         <a href="design-project.html">Дизайн-проект</a>
         <a href="remont-pod-klyuch.html">Ремонт под ключ</a>
         <a href="ceny.html">Цены</a>
+        <a href="blog/index.html">Блог</a>
         <a href="../portfolio.html">Портфолио</a>
       </nav>
       <a class="header-cta" href="tel:+79171647077">Позвонить</a>
@@ -44,7 +46,7 @@
     <section class="hero">
       <div class="container">
         <h1>Черновики страниц услуг</h1>
-        <p class="lead">Три страницы для будущего SEO-раздела. Закрыты от индексации, на хостинг не выгружены. Посмотрите структуру, тексты и дизайн.</p>
+        <p class="lead">Страницы услуг, статьи для блога и прототип формы. Всё закрыто от индексации и не выгружено на хостинг — можно спокойно смотреть и обсуждать.</p>
       </div>
     </section>
 
@@ -71,6 +73,56 @@
           </article>
         </div>
         <p class="preview-note">Перед публикацией: убрать <code>noindex</code> и полосу «Черновик», проверить цены, добавить ссылки в меню и подвал, обновить <code>sitemap.xml</code>.</p>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="container">
+        <div class="section-label">Контент</div>
+        <h2 class="section-title">Статьи для блога</h2>
+        <p class="section-sub">Четыре статьи для будущего раздела «Блог». Помогают отвечать на вопросы клиентов и собирать поисковый трафик без выдуманных обещаний.</p>
+        <div class="preview-grid preview-grid--2">
+          <article class="preview-card">
+            <div class="tag">Дизайн-проект</div>
+            <h2>Что входит в дизайн-проект</h2>
+            <p>Планировка, 3D, чертежи, ведомость материалов и сметы. Зачем проект нужен и как не переплатить за лишнее.</p>
+            <a class="btn btn-primary" href="blog/dizayn-proekt-chto-vhodit.html">Открыть статью</a>
+          </article>
+          <article class="preview-card">
+            <div class="tag">Ремонт</div>
+            <h2>Ремонт под ключ: этапы</h2>
+            <p>От замера и сметы до приёмки. Что проверять на каждом этапе и какие пункты включить в договор.</p>
+            <a class="btn btn-primary" href="blog/remont-pod-klyuch-etapy.html">Открыть статью</a>
+          </article>
+          <article class="preview-card">
+            <div class="tag">Выбор подрядчика</div>
+            <h2>Как выбрать дизайнера</h2>
+            <p>8 вопросов на первой встрече, что смотреть в портфолио и договоре, какие красные флаги стоит заметить.</p>
+            <a class="btn btn-primary" href="blog/kak-vybrat-dizaynera.html">Открыть статью</a>
+          </article>
+          <article class="preview-card">
+            <div class="tag">Планирование</div>
+            <h2>С чего начать ремонт</h2>
+            <p>Порядок действий до демонтажа: бюджет, ограничения квартиры, замер, проект, смета и договор.</p>
+            <a class="btn btn-primary" href="blog/s-chego-nachat-remont.html">Открыть статью</a>
+          </article>
+        </div>
+        <p class="preview-note">Все статьи — черновики с <code>noindex</code>. Перед публикацией проверить факты, добавить в <code>sitemap.xml</code> и связать с меню сайта.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-label">Инструменты</div>
+        <h2 class="section-title">Прототип формы заявки</h2>
+        <p class="section-sub">Локальная проверка отправки: основная форма, квиз, ошибки, мобильная версия. Заявки сохраняются на локальном сервере, на сайт ничего не уходит.</p>
+        <div class="preview-card" style="max-width:680px">
+          <div class="tag">Локальный тест</div>
+          <h2>Форма и квиз</h2>
+          <p>Проверяет отправку без потери заявки, понятные ошибки и исправленный текст WhatsApp. Для запуска нужен <code>drafts/mock-form-server.py</code>.</p>
+          <a class="btn btn-primary" href="form-preview.html">Открыть прототип</a>
+        </div>
+        <p class="preview-note">На хостинг не выгружено. Инструкция по запуску — в <code>drafts/README.md</code> и <code>drafts/FORM-PLAN.md</code>.</p>
       </div>
     </section>
   </main>

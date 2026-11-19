@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- ЧЕРНОВИК: локальный прототип. Не выгружать на хостинг без проверки. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Прототип формы заявки — РИС-Дизайн</title>
+  <meta name="description" content="Локальный прототип формы заявки и квиза РИС-Дизайн. Проверка отправки, валидации и мобильной версии без публикации на сайте." />
+  <link rel="icon" href="../media/favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="draft.css" />
+  <style>
+    .forms-hero{padding:56px 0 52px;background:linear-gradient(180deg,#fff,#f2eee8)}
+    .forms-hero h1{font-size:clamp(28px,3.6vw,44px);margin-bottom:10px}
+    .forms-hero .lead{margin-bottom:0}
+    .forms-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+    .form-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow-sm)}
+    .form-card h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
+    .form-card .form-intro{margin:0 0 20px;color:var(--muted);font-size:14px}
+    .field{display:grid;gap:6px;margin-bottom:14px}
+    .field label{font-size:13px;font-weight:600;color:#3a3a3a}
+    .field input,.field textarea,.field select{
+      width:100%;padding:12px 14px;border:1px solid #d9d4ce;border-radius:12px;
+      background:#fff;font:inherit;font-size:15px;color:var(--ink);
+      transition:border-color .2s,box-shadow .2s;
+    }
+    .field textarea{min-height:92px;resize:vertical}
+    .field input:focus,.field textarea:focus,.field select:focus{
+      outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(197,146,74,.18)
+    }
+    .field .hint{font-size:12px;color:var(--muted)}
+    .checkline{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:4px 0 16px;line-height:1.45}
+    .checkline input{width:18px;height:18px;margin-top:1px;flex:0 0 auto;accent-color:var(--accent-2)}
+    .checkline a{text-decoration:underline;text-underline-offset:2px}
+    .form-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .form-status{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.45}
+    .form-status.is-visible{display:block}
+    .form-status.is-error{background:#fdf0ee;border:1px solid #f0c9c2;color:#7a2e22}
+    .form-status.is-ok{background:#eef6f0;border:1px solid #c9e2d1;color:#27573a}
+    .form-status a{text-decoration:underline;text-underline-offset:2px}
+    .form-success{display:none;padding:22px;border:1px solid #c9e2d1;background:#f4faf6;border-radius:16px}
+    .form-success.is-visible{display:block}
+    .form-success h3{margin:0 0 6px;font-size:20px;color:#27573a}
+    .form-success p{margin:0 0 14px;color:#3a5a46;font-size:15px}
+    .form-success .btn{margin-right:8px;margin-bottom:8px}
+    .hidden-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+    .quiz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .quiz-step{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2)}
+    .quiz-bar{height:6px;background:#efe9df;border-radius:999px;overflow:hidden;margin-bottom:20px}
+    .quiz-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:999px;transition:width .3s var(--ease)}
+    .quiz-question{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 14px;min-height:56px}
+    .quiz-options{display:grid;gap:8px;margin-bottom:18px}
+    .opt-btn{
+      display:block;width:100%;text-align:left;padding:12px 14px;border:1px solid #d9d4ce;
+      background:#fff;border-radius:12px;font:inherit;font-size:15px;cursor:pointer;
+      transition:border-color .2s,background .2s,transform .15s;
+    }
+    .opt-btn:hover{border-color:#c9b9a4;background:#fbf8f3}
+    .opt-btn[aria-pressed="true"]{border-color:var(--accent-2);background:#f7efe3;font-weight:600}
+    .opt-btn:active{transform:translateY(1px)}
+    .quiz-nav{display:flex;justify-content:space-between;gap:10px}
+    .quiz-summary{display:none;margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fbfaf8}
+    .quiz-summary.is-visible{display:block}
+    .quiz-summary h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent-2)}
+    .quiz-summary ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+    .quiz-summary li{font-size:13px;background:#efe9df;color:#3a3a3a;padding:5px 9px;border-radius:999px}
+    .quiz-final{display:none}
+    .quiz-final.is-visible{display:block}
+    .proto-note{margin-top:26px;padding:16px 18px;border:1px dashed #cfc7bb;border-radius:14px;background:#fffdf9;color:#5a5348;font-size:14px}
+    .proto-note code{background:#efe9df;color:#3a3a3a;padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-word}
+    .proto-note b{color:#2a2a2a}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media (max-width:980px){.forms-grid{grid-template-columns:1fr}}
+    @media (max-width:520px){
+      .form-card{padding:20px}
+      .quiz-question{min-height:0;font-size:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="draft-bar" role="region" aria-label="Статус черновика"><b>Черновик</b> · прототип формы · на хостинг не выгружен</div>
+
+  <header class="header">
+    <div class="container">
+      <a href="../index.html"><img class="logo" src="../media/logo.webp" alt="РИС-Дизайн логотип" width="256" height="256" /></a>
+      <nav class="nav">
+        <a href="../index.html">Главная</a>
+        <a href="design-project.html">Дизайн-проект</a>
+        <a href="remont-pod-klyuch.html">Ремонт под ключ</a>
+        <a href="ceny.html">Цены</a>
+        <a href="form-preview.html" aria-current="page">Форма</a>
+        <a href="../portfolio.html">Портфолио</a>
+      </nav>
+      <a class="header-cta" href="tel:+79171647077">Позвонить</a>
+      <button class="mobile-menu-btn" aria-label="Меню">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="forms-hero">
+      <div class="container">
+        <h1>Прототип формы заявки</h1>
+        <p class="lead">Локальная проверка: отправка без потери заявки, понятные ошибки, мобильная версия и исправленный квиз. На сайте пока не опубликовано.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="forms-grid">
+          <div class="form-card">
+            <h2>Заявка на проект</h2>
+            <p class="form-intro">Основная форма. Отправляет заявку на почту и показывает запасной вариант, если сервис недоступен.</p>
+
+            <form id="leadForm" data-endpoint="https://formsubmit.co/ajax/ris89171647077@gmail.com" method="POST">
+              <div class="field">
+                <label for="leadName">Как вас зовут</label>
+                <input id="leadName" name="name" type="text" autocomplete="name" placeholder="Ваше имя" required maxlength="80" />
+              </div>
+              <div class="field">
+                <label for="leadPhone">Телефон</label>
+                <input id="leadPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required maxlength="30" />
+                <span class="hint">Позвоним или напишем в рабочее время: Пн–Пт 10:00–18:00.</span>
+              </div>
+              <div class="field">
+                <label for="leadObject">Объект</label>
+                <input id="leadObject" name="object" type="text" placeholder="Квартира, дом, офис" maxlength="120" />
+              </div>
+              <div class="field">
+                <label for="leadMessage">Задача</label>
+                <textarea id="leadMessage" name="message" placeholder="Кратко опишите задачу: ремонт, дизайн, отделка" maxlength="1500"></textarea>
+              </div>
+              <label class="checkline">
+                <input id="leadAgree" type="checkbox" required />
+                <span>Согласен с <a href="../personal.html" target="_blank" rel="noopener">обработкой персональных данных</a>.</span>
+              </label>
+              <div class="hidden-hp" aria-hidden="true">
+                <label for="leadCompany">Компания</label>
+                <input id="leadCompany" name="_honey" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit" id="leadSubmit">Отправить заявку</button>
+                <span class="hint">Без предоплаты и навязчивых звонков.</span>
+              </div>
+              <div class="form-status" id="leadStatus" role="status" aria-live="polite"></div>
+            </form>
+
+            <div class="form-success" id="leadSuccess">
+              <h3>Заявка отправлена</h3>
+              <p>Спасибо! Свяжемся с вами в рабочее время. Если хотите ускорить — напишите в Telegram или позвоните.</p>
+              <a class="btn btn-primary" href="https://t.me/+79171647077" target="_blank" rel="noopener">Написать в Telegram</a>
+              <a class="btn btn-ghost" href="tel:+79171647077">Позвонить</a>
+              <button class="btn btn-ghost" type="button" id="leadAgain">Отправить ещё одну</button>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h2>Квиз: подбор решения</h2>
+            <p class="form-intro">Пять вопросов. Заявка сохраняется до перехода в мессенджер, поэтому не теряется, даже если человек передумал писать.</p>
+
+            <div class="quiz-top">
+              <span class="quiz-step">Шаг <span id="qStep">1</span> из 6</span>
+              <span class="quiz-step" id="qHint">Выберите вариант</span>
+            </div>
+            <div class="quiz-bar"><span id="qBar"></span></div>
+
+            <form id="quizForm">
+              <h3 class="quiz-question" id="qQuestion" aria-live="polite">Какой объект?</h3>
+              <div class="quiz-options" id="qOptions"></div>
+              <div class="quiz-nav">
+                <button class="btn btn-ghost" type="button" id="qBack">Назад</button>
+                <button class="btn btn-primary" type="button" id="qNext">Далее →</button>
+              </div>
+
+              <div class="quiz-summary" id="qSummary">
+                <h3>Ваш выбор</h3>
+                <ul id="qSummaryList"></ul>
+              </div>
+
+              <div class="quiz-final" id="qFinal">
+                <div class="field">
+                  <label for="qPhone">Телефон</label>
+                  <input id="qPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required maxlength="30" />
+                </div>
+                <label class="checkline">
+                  <input id="qAgree" type="checkbox" required />
+                  <span>Согласен с <a href="../personal.html" target="_blank" rel="noopener">обработкой персональных данных</a>.</span>
+                </label>
+                <button class="btn btn-primary" type="submit" id="qSubmit">Отправить заявку</button>
+                <div class="form-status" id="qStatus" role="status" aria-live="polite"></div>
+              </div>
+            </form>
+
+            <div class="form-success" id="qSuccess">
+              <h3>Заявка отправлена</h3>
+              <p id="qSuccessText">Спасибо! Свяжемся с вами в рабочее время.</p>
+              <div id="qMessenger"></div>
+              <button class="btn btn-ghost" type="button" id="qAgain">Пройти заново</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="proto-note">
+          <b>Как проверить локально.</b> Запустите <code>python3 drafts/mock-form-server.py 8100</code> и откройте
+          <code>http://localhost:8100/drafts/form-preview.html?endpoint=/api/lead</code>.
+          Заявки складываются в <code>/tmp/opencode/leads.jsonl</code>. Для проверки реального сервиса уберите параметр
+          <code>endpoint</code> — форма возьмёт адрес из <code>data-endpoint</code>.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div>
+        <h3>Навигация</h3>
+        <a href="../index.html">Главная</a>
+        <a href="design-project.html">Дизайн-проект</a>
+        <a href="remont-pod-klyuch.html">Ремонт под ключ</a>
+        <a href="ceny.html">Цены</a>
+        <a href="../portfolio.html">Портфолио</a>
+        <a href="../personal.html">Персональные данные</a>
+      </div>
+      <div>
+        <h3>Контакты</h3>
+        <a href="tel:+79171647077">+7 (917) 164-70-77</a>
+        <a href="https://t.me/+79171647077" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://max.ru/u/f9LHodD0cOJGmcOdPlXkOn9G2quiw97UGvy4poR3KUaQvVkYbkO44LMCE9c" target="_blank" rel="noopener">MAX</a>
+        <a href="https://vk.ru/ris_design" target="_blank" rel="noopener">ВКонтакте</a>
+        <a href="https://yandex.ru/maps/org/ris_dizayn/162965584925/" target="_blank" rel="noopener">Яндекс Карты</a>
+        <p style="margin-top:6px">Самара, ул. Буянова, 16<br />Пн–Пт 10:00–18:00</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© РИС-Дизайн. Все права защищены.</div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var $ = function (sel, root) { return (root || document).querySelector(sel); };
+      var goal = function (name) { if (typeof window.risGoal === 'function') window.risGoal(name); };
+      var PHONE = '+79171647077';
+      var EMAIL = 'ris89171647077@gmail.com';
+      var TELEGRAM = 'https://t.me/+79171647077';
+
+      function endpointFor(form) {
+        var params = new URLSearchParams(window.location.search);
+        return params.get('endpoint') || form.getAttribute('data-endpoint') || '';
+      }
+
+      function payloadFrom(form, extra) {
+        var data = {};
+        new FormData(form).forEach(function (value, key) {
+          if (typeof value === 'string' && value.trim()) data[key] = value.trim();
+        });
+        Object.keys(extra || {}).forEach(function (key) { data[key] = extra[key]; });
+        data._subject = 'Заявка с сайта РИС-Дизайн';
+        data._template = 'table';
+        data._captcha = 'false';
+        data.page = window.location.pathname;
+        return data;
+      }
+
+      function postLead(endpoint, payload) {
+        if (!endpoint || endpoint.indexOf('YOUR_') !== -1) {
+          return Promise.reject(new Error('Адрес отправки не настроен.'));
+        }
+        return fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (response) {
+          return response.text().then(function (text) {
+            var data = {};
+            try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { message: text }; }
+            if (!response.ok) throw new Error(data.message || ('HTTP ' + response.status));
+            if (data.success === false || data.success === 'false') {
+              throw new Error(data.message || 'Сервис отклонил заявку.');
+            }
+            return data;
+          });
+        });
+      }
+
+      function mailtoLink(payload) {
+        var lines = [];
+        var labels = { name: 'Имя', phone: 'Телефон', object: 'Объект', message: 'Задача' };
+        Object.keys(labels).forEach(function (key) {
+          if (payload[key]) lines.push(labels[key] + ' - ' + payload[key]);
+        });
+        return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Заявка с сайта РИС-Дизайн') +
+          '&body=' + encodeURIComponent(lines.join('\n'));
+      }
+
+      function showStatus(el, kind, html) {
+        el.className = 'form-status is-visible is-' + kind;
+        el.innerHTML = html;
+      }
+
+      function hideStatus(el) {
+        el.className = 'form-status';
+        el.textContent = '';
+      }
+
+      // ---------- Основная форма ----------
+      var leadForm = $('#leadForm');
+      var leadStatus = $('#leadStatus');
+      var leadSuccess = $('#leadSuccess');
+      var leadSubmit = $('#leadSubmit');
+
+      if (leadForm) {
+        leadForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          hideStatus(leadStatus);
+          if (!leadForm.checkValidity()) { leadForm.reportValidity(); return; }
+
+          var endpoint = endpointFor(leadForm);
+          var payload = payloadFrom(leadForm, { source: 'contact-form-preview' });
+          leadSubmit.disabled = true;
+          leadSubmit.textContent = 'Отправляем…';
+
+          postLead(endpoint, payload).then(function () {
+            goal('contact_submit');
+            leadForm.style.display = 'none';
+            leadSuccess.classList.add('is-visible');
+            leadSuccess.setAttribute('tabindex', '-1');
+            leadSuccess.focus();
+          }).catch(function (error) {
+            showStatus(leadStatus, 'error',
+              'Не удалось отправить автоматически. ' +
+              '<a href="' + mailtoLink(payload) + '">Открыть письмо</a> или напишите в ' +
+              '<a href="' + TELEGRAM + '" target="_blank" rel="noopener">Telegram</a>, ' +
+              'позвоните <a href="tel:' + PHONE + '">' + PHONE + '</a>. ' +
+              '<span class="hint">Причина: ' + String(error.message || error) + '</span>');
+          }).then(function () {
+            leadSubmit.disabled = false;
+            leadSubmit.textContent = 'Отправить заявку';
+          });
+        });
+
+        $('#leadAgain').addEventListener('click', function () {
+          leadSuccess.classList.remove('is-visible');
+          leadForm.reset();
+          leadForm.style.display = '';
+          hideStatus(leadStatus);
+          $('#leadName').focus();
+        });
+      }
+
+      // ---------- Квиз ----------
+      var QUESTIONS = [
+        { key: 'object', text: 'Какой объект?', opts: ['Квартира', 'Дом/коттедж'] },
+        { key: 'service', text: 'Что нужно сделать?', opts: ['Дизайн интерьера', 'Ремонт под ключ'] },
+        { key: 'area', text: 'Площадь объекта?', opts: ['До 50 м²', '50–100 м²', '100–200 м²', 'Больше 200 м²'] },
+        { key: 'timing', text: 'Когда планируете начать?', opts: ['Срочно', 'В течение месяца', 'В течение 3 месяцев', 'Только планирую'] },
+        { key: 'channel', text: 'Как удобнее связаться?', opts: ['Telegram', 'WhatsApp', 'Телефон', 'Любой способ'] }
+      ];
+
+      var quizForm = $('#quizForm');
+      if (quizForm) {
+        var step = 0;
+        var answers = {};
+        var qQuestion = $('#qQuestion');
+        var qOptions = $('#qOptions');
+        var qStep = $('#qStep');
+        var qBar = $('#qBar');
+        var qBack = $('#qBack');
+        var qNext = $('#qNext');
+        var qSummary = $('#qSummary');
+        var qSummaryList = $('#qSummaryList');
+        var qFinal = $('#qFinal');
+        var qStatus = $('#qStatus');
+        var qSuccess = $('#qSuccess');
+        var qSuccessText = $('#qSuccessText');
+        var qMessenger = $('#qMessenger');
+        var qPhone = $('#qPhone');
+        var qAgree = $('#qAgree');
+        var qSubmit = $('#qSubmit');
+
+        function render() {
+          var question = QUESTIONS[step];
+          qQuestion.textContent = question.text;
+          qStep.textContent = String(step + 1);
+          qBar.style.width = ((step + 1) / (QUESTIONS.length + 1) * 100) + '%';
+          qBack.disabled = step === 0;
+          qNext.textContent = step === QUESTIONS.length - 1 ? 'Показать итог' : 'Далее →';
+          qOptions.innerHTML = '';
+          question.opts.forEach(function (option) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'opt-btn';
+            button.textContent = option;
+            button.setAttribute('aria-pressed', answers[question.key] === option ? 'true' : 'false');
+            button.addEventListener('click', function () {
+              answers[question.key] = option;
+              render();
+            });
+            qOptions.appendChild(button);
+          });
+          qSummary.classList.remove('is-visible');
+          qFinal.classList.remove('is-visible');
+        }
+
+        function showSummary() {
+          qSummaryList.innerHTML = '';
+          QUESTIONS.forEach(function (question) {
+            if (!answers[question.key]) return;
+            var item = document.createElement('li');
+            item.textContent = answers[question.key];
+            qSummaryList.appendChild(item);
+          });
+          qSummary.classList.add('is-visible');
+          qFinal.classList.add('is-visible');
+          qSummary.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        qNext.addEventListener('click', function () {
+          if (!answers[QUESTIONS[step].key]) {
+            qQuestion.focus();
+            return;
+          }
+          if (step < QUESTIONS.length - 1) {
+            step += 1;
+            render();
+            qQuestion.focus();
+          } else {
+            showSummary();
+          }
+        });
+
+        qBack.addEventListener('click', function () {
+          if (step > 0) {
+            step -= 1;
+            render();
+            qQuestion.focus();
+          }
+        });
+
+        quizForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          hideStatus(qStatus);
+          if (!qPhone.value.trim()) { qPhone.focus(); qPhone.reportValidity(); return; }
+          if (!qAgree.checked) { qAgree.focus(); return; }
+
+          var payload = {
+            phone: qPhone.value.trim(),
+            object: answers.object || '',
+            service: answers.service || '',
+            area: answers.area || '',
+            timing: answers.timing || '',
+            channel: answers.channel || '',
+            source: 'quiz-preview',
+            _subject: 'Заявка из квиза — РИС-Дизайн',
+            _template: 'table',
+            _captcha: 'false',
+            page: window.location.pathname
+          };
+          var endpoint = endpointFor(quizForm);
+          qSubmit.disabled = true;
+          qSubmit.textContent = 'Отправляем…';
+
+          postLead(endpoint, payload).then(function () {
+            goal('quiz_submit');
+            quizForm.style.display = 'none';
+            qSuccess.classList.add('is-visible');
+            qSuccess.setAttribute('tabindex', '-1');
+            qSuccess.focus();
+            qSuccessText.textContent = 'Спасибо! Заявка сохранена. Свяжемся с вами в рабочее время: Пн–Пт 10:00–18:00.';
+            qMessenger.innerHTML = '';
+            var text = 'Заявка с сайта РИС-Дизайн. ' + Object.keys(answers).map(function (key) {
+              return answers[key];
+            }).filter(Boolean).join(' · ') + '. Телефон: ' + payload.phone;
+            var link = null;
+            var label = '';
+            if (answers.channel === 'Telegram') {
+              link = TELEGRAM + '?text=' + encodeURIComponent(text);
+              label = 'Открыть Telegram';
+            } else if (answers.channel === 'WhatsApp') {
+              link = 'https://api.whatsapp.com/send/?phone=' + PHONE.replace('+', '') + '&text=' + encodeURIComponent(text);
+              label = 'Открыть WhatsApp';
+            } else if (answers.channel === 'Телефон') {
+              link = 'tel:' + PHONE;
+              label = 'Позвонить';
+            }
+            if (link) {
+              var a = document.createElement('a');
+              a.className = 'btn btn-primary';
+              a.href = link;
+              a.target = link.indexOf('tel:') === 0 ? '_self' : '_blank';
+              a.rel = 'noopener';
+              a.textContent = label;
+              qMessenger.appendChild(a);
+            }
+          }).catch(function (error) {
+            showStatus(qStatus, 'error',
+              'Не удалось отправить автоматически. ' +
+              '<a href="' + mailtoLink(payload) + '">Открыть письмо</a> или напишите в ' +
+              '<a href="' + TELEGRAM + '" target="_blank" rel="noopener">Telegram</a>, ' +
+              'позвоните <a href="tel:' + PHONE + '">' + PHONE + '</a>. ' +
+              '<span class="hint">Причина: ' + String(error.message || error) + '</span>');
+          }).then(function () {
+            qSubmit.disabled = false;
+            qSubmit.textContent = 'Отправить заявку';
+          });
+        });
+
+        $('#qAgain').addEventListener('click', function () {
+          step = 0;
+          answers = {};
+          qSuccess.classList.remove('is-visible');
+          quizForm.reset();
+          quizForm.style.display = '';
+          qPhone.value = '';
+          qAgree.checked = false;
+          hideStatus(qStatus);
+          qMessenger.innerHTML = '';
+          render();
+          qQuestion.focus();
+        });
+
+        render();
+      }
+
+      // ---------- Мобильное меню ----------
+      var menuButton = document.querySelector('.mobile-menu-btn');
+      if (menuButton) {
+        menuButton.addEventListener('click', function () {
+          var nav = document.querySelector('.nav');
+          var open = nav.style.display === 'flex';
+          nav.style.display = open ? 'none' : 'flex';
+          if (!open) {
+            nav.style.position = 'absolute';
+            nav.style.top = '70px';
+            nav.style.left = '0';
+            nav.style.right = '0';
+            nav.style.background = '#fff';
+            nav.style.borderBottom = '1px solid #e6e3df';
+            nav.style.padding = '14px 20px';
+            nav.style.flexDirection = 'column';
+            nav.style.gap = '12px';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
