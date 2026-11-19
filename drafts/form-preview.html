@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- ЧЕРНОВИК: локальный прототип. Не выгружать на хостинг без проверки. -->
   <meta name="robots" content="noindex, nofollow" />
-  <!-- Ключ Web3Forms публичный. Заменить YOUR_WEB3FORMS_ACCESS_KEY после создания ключа. -->
-  <meta name="web3forms-key" content="YOUR_WEB3FORMS_ACCESS_KEY" />
+  <!-- Ключ Web3Forms публичный. Привязан к isomiwhywhy@gmail.com. -->
+  <meta name="web3forms-key" content="69cf7743-ade4-4862-8ed7-53df5182282e" />
   <title>Прототип формы заявки — РИС-Дизайн</title>
   <meta name="description" content="Локальный прототип формы заявки и квиза РИС-Дизайн. Проверка отправки, валидации и мобильной версии без публикации на сайте." />
   <link rel="icon" href="../media/favicon.ico" sizes="any" />
@@ -115,7 +115,7 @@
             <p class="form-intro">Основная форма. Отправляет заявку на почту и показывает запасной вариант, если сервис недоступен.</p>
 
             <form id="leadForm" data-endpoint="https://api.web3forms.com/submit" action="https://api.web3forms.com/submit" method="POST">
-              <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY" />
+              <input type="hidden" name="access_key" value="69cf7743-ade4-4862-8ed7-53df5182282e" />
               <input type="hidden" name="subject" value="Заявка с сайта РИС-Дизайн" />
               <input type="hidden" name="from_name" value="РИС-Дизайн" />
               <div class="field">
@@ -170,7 +170,7 @@
             <div class="quiz-bar"><span id="qBar"></span></div>
 
             <form id="quizForm">
-              <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY" />
+              <input type="hidden" name="access_key" value="69cf7743-ade4-4862-8ed7-53df5182282e" />
               <input type="hidden" name="subject" value="Заявка из квиза — РИС-Дизайн" />
               <input type="hidden" name="from_name" value="РИС-Дизайн" />
               <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px" />
@@ -213,8 +213,7 @@
           <b>Как проверить локально.</b> Запустите <code>python3 drafts/mock-form-server.py 8100</code> и откройте
           <code>http://localhost:8100/drafts/form-preview.html?endpoint=/api/lead</code>.
           Заявки складываются в <code>/tmp/opencode/leads.jsonl</code>. Для реальной отправки через Web3Forms
-          замените <code>YOUR_WEB3FORMS_ACCESS_KEY</code> в <code>&lt;meta name="web3forms-key"&gt;</code> и в двух скрытых полях,
-          затем уберите параметр <code>endpoint</code>.
+          уберите параметр <code>endpoint</code> — форма отправит заявку на почту владельца ключа.
         </div>
       </div>
     </section>

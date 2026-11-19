@@ -26,7 +26,7 @@
 
 - `form-preview.html` — прототип основной формы и квиза.
 - `mock-form-server.py` — локальный сервер, который принимает заявки и пишет их в `/tmp/opencode/leads.jsonl`.
-- `FORM-PLAN.md` — как перенести прототип в `index.html`, как получить ключ Web3Forms и что проверить.
+- `FORM-PLAN.md` — как перенести прототип в `index.html`, как получить ключ Web3Forms и что проверить. Ключ уже вставлен в прототип, реальная доставка проверена 20 ноября 2026.
 
 ## Как посмотреть локально
 
@@ -56,7 +56,8 @@ python3 drafts/mock-form-server.py 8100
 
 Открыть:
 
-- http://localhost:8100/drafts/form-preview.html?endpoint=/api/lead
+- http://localhost:8100/drafts/form-preview.html?endpoint=/api/lead — тест через мок-сервер;
+- http://localhost:8100/drafts/form-preview.html — реальная отправка через Web3Forms (ключ уже вставлен, заявки приходят на `isomiwhywhy@gmail.com`).
 
 Заявки складываются в `/tmp/opencode/leads.jsonl`. Это позволяет проверить отправку, ошибки и мобильную версию без внешних сервисов.
 
