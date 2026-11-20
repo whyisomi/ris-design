@@ -6,6 +6,9 @@ media/_originals/
 __pycache__/
 .DS_Store
 
+# Сгенерированные публикуемые копии (создаются tools/prepare_publish.py)
+publish-ready/
+
 # Временное
 _test.html
 _t.html
