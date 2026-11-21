@@ -6,7 +6,7 @@
   <!-- ЧЕРНОВИК: локальный прототип. Не выгружать на хостинг без проверки. -->
   <meta name="robots" content="noindex, nofollow" />
   <!-- Ключ Web3Forms публичный. Привязан к isomiwhywhy@gmail.com. -->
-  <meta name="web3forms-key" content="69cf7743-ade4-4862-8ed7-53df5182282e" />
+  <meta name="web3forms-key" content="6da33a92-86fb-4628-af5c-cb4ba747fe95" />
   <title>Прототип формы заявки — РИС-Дизайн</title>
   <meta name="description" content="Локальный прототип формы заявки и квиза РИС-Дизайн. Проверка отправки, валидации и мобильной версии без публикации на сайте." />
   <link rel="icon" href="../media/favicon.ico" sizes="any" />
@@ -115,7 +115,7 @@
             <p class="form-intro">Основная форма. Отправляет заявку на почту и показывает запасной вариант, если сервис недоступен.</p>
 
             <form id="leadForm" data-endpoint="https://api.web3forms.com/submit" action="https://api.web3forms.com/submit" method="POST">
-              <input type="hidden" name="access_key" value="69cf7743-ade4-4862-8ed7-53df5182282e" />
+              <input type="hidden" name="access_key" value="6da33a92-86fb-4628-af5c-cb4ba747fe95" />
               <input type="hidden" name="subject" value="Заявка с сайта РИС-Дизайн" />
               <input type="hidden" name="from_name" value="РИС-Дизайн" />
               <div class="field">
@@ -170,7 +170,7 @@
             <div class="quiz-bar"><span id="qBar"></span></div>
 
             <form id="quizForm" data-endpoint="https://api.web3forms.com/submit" action="https://api.web3forms.com/submit" method="POST">
-              <input type="hidden" name="access_key" value="69cf7743-ade4-4862-8ed7-53df5182282e" />
+              <input type="hidden" name="access_key" value="6da33a92-86fb-4628-af5c-cb4ba747fe95" />
               <input type="hidden" name="subject" value="Заявка из квиза — РИС-Дизайн" />
               <input type="hidden" name="from_name" value="РИС-Дизайн" />
               <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px" />
@@ -250,7 +250,6 @@
       var $ = function (sel, root) { return (root || document).querySelector(sel); };
       var goal = function (name) { if (typeof window.risGoal === 'function') window.risGoal(name); };
       var PHONE = '+79171647077';
-      var EMAIL = 'ris89171647077@gmail.com';
       var TELEGRAM = 'https://t.me/+79171647077';
       var ACCESS_KEY = (document.querySelector('meta[name="web3forms-key"]') || {}).content || '';
 
@@ -300,16 +299,6 @@
         });
       }
 
-      function mailtoLink(payload) {
-        var lines = [];
-        var labels = { name: 'Имя', phone: 'Телефон', object: 'Объект', message: 'Задача' };
-        Object.keys(labels).forEach(function (key) {
-          if (payload[key]) lines.push(labels[key] + ' - ' + payload[key]);
-        });
-        return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Заявка с сайта РИС-Дизайн') +
-          '&body=' + encodeURIComponent(lines.join('\n'));
-      }
-
       function showStatus(el, kind, html) {
         el.className = 'form-status is-visible is-' + kind;
         el.innerHTML = html;
@@ -345,8 +334,7 @@
             leadSuccess.focus();
           }).catch(function (error) {
             showStatus(leadStatus, 'error',
-              'Не удалось отправить автоматически. ' +
-              '<a href="' + mailtoLink(payload) + '">Открыть письмо</a> или напишите в ' +
+              'Не удалось отправить. Попробуйте ещё раз или напишите в ' +
               '<a href="' + TELEGRAM + '" target="_blank" rel="noopener">Telegram</a>, ' +
               'позвоните <a href="tel:' + PHONE + '">' + PHONE + '</a>. ' +
               '<span class="hint">Причина: ' + String(error.message || error) + '</span>');
@@ -512,8 +500,7 @@
             }
           }).catch(function (error) {
             showStatus(qStatus, 'error',
-              'Не удалось отправить автоматически. ' +
-              '<a href="' + mailtoLink(payload) + '">Открыть письмо</a> или напишите в ' +
+              'Не удалось отправить. Попробуйте ещё раз или напишите в ' +
               '<a href="' + TELEGRAM + '" target="_blank" rel="noopener">Telegram</a>, ' +
               'позвоните <a href="tel:' + PHONE + '">' + PHONE + '</a>. ' +
               '<span class="hint">Причина: ' + String(error.message || error) + '</span>');

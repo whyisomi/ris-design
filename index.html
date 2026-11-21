@@ -422,6 +422,16 @@
     textarea{min-height:120px; resize:vertical}
     .form-note{font-size:12px; color:var(--muted); margin:4px 0 0}
     .form-note a{color:var(--accent-2); text-decoration:underline; text-underline-offset:2px}
+    .form-status{display:none;margin-top:10px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.45}
+    .form-status.is-visible{display:block}
+    .form-status.is-error{background:#fdf0ee;border:1px solid #f0c9c2;color:#7a2e22}
+    .form-status a{text-decoration:underline;text-underline-offset:2px}
+    .form-success{display:none;margin-top:4px;padding:18px;border:1px solid #c9e2d1;background:#f4faf6;border-radius:14px}
+    .form-success.is-visible{display:block}
+    .form-success h3{margin:0 0 6px;font-size:20px;color:#27573a}
+    .form-success p{margin:0 0 12px;color:#3a5a46;font-size:14px}
+    .form-success .btn{margin-right:8px;margin-bottom:8px}
+    .form-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
     /* Map */
     .map-wrap{border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); box-shadow:var(--shadow-sm); background:#fff}
@@ -668,6 +678,7 @@
                 </select>
               </div>
               <button class="btn btn-primary magnetic" id="qSubmit" style="margin-top:12px; width:100%">Отправить заявку</button>
+              <div class="form-status" id="qStatus" role="status" aria-live="polite"></div>
               <small>Нажимая кнопку, вы соглашаетесь с <a href="personal.html" target="_blank" rel="noopener">обработкой персональных данных</a>.</small>
             </div>
           </div>
@@ -781,15 +792,26 @@
       <div class="contacts-grid">
         <div class="contact-card">
           <h3>Заявка на проект</h3>
-          <form id="contactForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-            <input type="hidden" name="_subject" value="Заявка с сайта РИС-Дизайн" />
+          <form id="contactForm" action="https://api.web3forms.com/submit" method="POST" data-endpoint="https://api.web3forms.com/submit">
+            <input type="hidden" name="access_key" value="6da33a92-86fb-4628-af5c-cb4ba747fe95" />
+            <input type="hidden" name="subject" value="Заявка с сайта РИС-Дизайн" />
+            <input type="hidden" name="from_name" value="РИС-Дизайн" />
             <input type="text" name="name" placeholder="Ваше имя" required />
             <input type="tel" name="phone" placeholder="Телефон" required />
             <input type="text" name="object" placeholder="Объект: квартира, дом, офис" />
             <textarea name="message" placeholder="Кратко опишите задачу: ремонт, дизайн, отделка"></textarea>
-            <button class="btn btn-primary" type="submit">Отправить заявку</button>
+            <input type="checkbox" name="botcheck" class="form-hp" tabindex="-1" aria-hidden="true" />
+            <button class="btn btn-primary" type="submit" id="contactSubmit">Отправить заявку</button>
+            <div class="form-status" id="contactStatus" role="status" aria-live="polite"></div>
             <p class="form-note">Нажимая кнопку, вы соглашаетесь с <a href="personal.html" target="_blank" rel="noopener">обработкой персональных данных</a>.</p>
           </form>
+          <div class="form-success" id="contactSuccess">
+            <h3>Заявка отправлена</h3>
+            <p>Спасибо! Свяжемся с вами в рабочее время: Пн–Пт 10:00–18:00.</p>
+            <a class="btn btn-primary" href="https://t.me/+79171647077" target="_blank" rel="noopener">Написать в Telegram</a>
+            <a class="btn btn-ghost" href="tel:+79171647077">Позвонить</a>
+            <button class="btn btn-ghost" type="button" id="contactAgain">Отправить ещё одну</button>
+          </div>
         </div>
         <div class="contact-card">
           <h3>Контакты</h3>
@@ -942,34 +964,112 @@
       });
     });
 
-    (function(){
+    window.risLead = (function () {
+      const params = new URLSearchParams(location.search);
+      const form = document.getElementById('contactForm');
+      const endpoint = params.get('endpoint') ||
+        (form && form.getAttribute('data-endpoint')) || '';
+      const keyInput = document.querySelector('input[name="access_key"]');
+      const ACCESS_KEY = keyInput ? keyInput.value : '';
+      const PHONE = '+79171647077';
+      const TELEGRAM = 'https://t.me/+79171647077';
+
+      function send(payload) {
+        if (!endpoint || endpoint.indexOf('YOUR_') !== -1) {
+          return Promise.reject(new Error('Адрес отправки не настроен.'));
+        }
+        if (payload.botcheck) {
+          return Promise.reject(new Error('Заявка отклонена как спам.'));
+        }
+        if (endpoint.indexOf('web3forms.com') !== -1 &&
+            (!payload.access_key || payload.access_key.indexOf('YOUR_') === 0)) {
+          return Promise.reject(new Error('Ключ Web3Forms не настроен.'));
+        }
+        return fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (response) {
+          return response.text().then(function (text) {
+            let data = {};
+            try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { message: text }; }
+            if (!response.ok) throw new Error(data.message || ('HTTP ' + response.status));
+            if (data.success === false || data.success === 'false') {
+              throw new Error(data.message || 'Сервис отклонил заявку.');
+            }
+            return data;
+          });
+        });
+      }
+
+      return { endpoint: endpoint, accessKey: ACCESS_KEY, send: send,
+               PHONE: PHONE, TELEGRAM: TELEGRAM };
+    })();
+
+    (function () {
       const form = document.getElementById('contactForm');
       if (!form) return;
-      function toMailBody(formData){
-        const labels = {
-          name: 'Имя',
-          phone: 'Телефон',
-          object: 'Объект',
-          message: 'Сообщение'
-        };
-        const lines = [];
-        for (const [key, value] of formData.entries()) {
-          if (!value) continue;
-          const label = labels[key] || key;
-          lines.push(`${label} - ${value}`);
-        }
-        return lines.join('\n');
+      const statusEl = document.getElementById('contactStatus');
+      const successEl = document.getElementById('contactSuccess');
+      const submitBtn = document.getElementById('contactSubmit');
+      const helper = window.risLead;
+
+      function payloadFrom() {
+        const data = {};
+        new FormData(form).forEach(function (value, key) {
+          if (typeof value === 'string' && value.trim()) data[key] = value.trim();
+        });
+        data.access_key = helper.accessKey;
+        data.subject = 'Заявка с сайта РИС-Дизайн';
+        data.from_name = 'РИС-Дизайн';
+        data.source = 'contact-form';
+        data.page = location.pathname;
+        return data;
       }
-      form.addEventListener('submit', function(e) {
-        const action = (form.getAttribute('action') || '').trim();
-        if (window.risGoal) window.risGoal('contact_submit');
-        if (!action || action.includes('YOUR_FORM_ID')) {
-          e.preventDefault();
-          const formData = new FormData(form);
-          const body = toMailBody(formData);
-          window.location.href = `mailto:ris89171647077@gmail.com?subject=${encodeURIComponent('Заявка с сайта РИС-Дизайн')}&body=${encodeURIComponent(body)}`;
-        }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!form.checkValidity()) { form.reportValidity(); return; }
+
+        const payload = payloadFrom();
+        const oldText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Отправляем…';
+        statusEl.className = 'form-status';
+        statusEl.textContent = '';
+
+        helper.send(payload).then(function () {
+          if (window.risGoal) window.risGoal('contact_submit');
+          form.style.display = 'none';
+          successEl.classList.add('is-visible');
+          successEl.setAttribute('tabindex', '-1');
+          successEl.focus();
+        }).catch(function (error) {
+          const reason = String(error.message || error)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          statusEl.className = 'form-status is-visible is-error';
+          statusEl.innerHTML =
+            'Не удалось отправить. Попробуйте ещё раз или напишите в ' +
+            '<a href="' + helper.TELEGRAM + '" target="_blank" rel="noopener">Telegram</a>, ' +
+            'позвоните <a href="tel:' + helper.PHONE + '">' + helper.PHONE + '</a>.' +
+            '<br><span class="form-note">Причина: ' + reason + '</span>';
+        }).then(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = oldText;
+        });
       });
+
+      const again = document.getElementById('contactAgain');
+      if (again) {
+        again.addEventListener('click', function () {
+          successEl.classList.remove('is-visible');
+          form.reset();
+          form.style.display = '';
+          statusEl.className = 'form-status';
+          statusEl.textContent = '';
+          form.querySelector('input[name="name"]').focus();
+        });
+      }
     })();
 
     (function(){
@@ -1042,24 +1142,14 @@
         setTimeout(() => document.getElementById('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
       }
 
-      function getMailForm(data){
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = 'https://formspree.io/f/YOUR_FORM_ID';
-        form.style.display = 'none';
-        const subject = document.createElement('input');
-        subject.type = 'hidden';
-        subject.name = '_subject';
-        subject.value = 'Заявка с сайта РИС-Дизайн';
-        form.appendChild(subject);
-        Object.entries(data).forEach(([k,v]) => {
-          const i = document.createElement('input');
-          i.type = 'hidden';
-          i.name = k;
-          i.value = v;
-          form.appendChild(i);
+      function leadPayload(data) {
+        return Object.assign({}, data, {
+          access_key: window.risLead.accessKey,
+          subject: 'Заявка из квиза — РИС-Дизайн',
+          from_name: 'РИС-Дизайн',
+          source: 'quiz',
+          page: location.pathname
         });
-        return form;
       }
 
       qNext.addEventListener('click', () => {
@@ -1090,38 +1180,37 @@
           service: answers['service'] || '',
           area: answers['area'] || '',
           timing: answers['timing'] || '',
-          channel: answers['channel'] || '',
-          phone: phone,
-          source: 'quiz'
+          channel: (qChannel && qChannel.value) || 'email',
+          phone: phone
         };
-        if (window.risGoal) window.risGoal('quiz_submit');
-        const form = getMailForm(data);
-        const action = (form.getAttribute('action') || '').trim();
-        const subject = encodeURIComponent('Заявка с сайта РИС-Дизайн');
-        const lines = [
-          ['Объект', data.object],
-          ['Что нужно сделать', data.service],
-          ['Площадь объекта', data.area],
-          ['Когда планируете начать', data.timing],
-          ['Как удобнее связаться', data.channel],
-          ['Телефон', data.phone]
-        ].filter(([,v]) => v).map(([k,v]) => `${k} - ${v}`).join('\n');
-        const sendTo = (qChannel && qChannel.value) || 'email';
-        if (sendTo === 'telegram') {
-          window.location.href = `https://t.me/+79171647077?text=${encodeURIComponent(lines)}`;
-          return;
-        }
-        if (sendTo === 'whatsapp') {
-          window.location.href = `https://api.whatsapp.com/send/?phone=79171647077&text=${encodeURIComponent('Обращение из Яндекс Карт\n\nЗдравствуйте! Меня заинтересовало ваше предложение')}`;
-          return;
-        }
-        const body = encodeURIComponent(lines);
-        if (!action || action.includes('YOUR_FORM_ID')) {
-          window.location.href = `mailto:ris89171647077@gmail.com?subject=${subject}&body=${body}`;
-          return;
-        }
-        document.body.appendChild(form);
-        form.submit();
+        const payload = leadPayload(data);
+        const qStatus = document.getElementById('qStatus');
+        qStatus.className = 'form-status';
+        qStatus.textContent = '';
+        const oldText = qSubmit.textContent;
+        qSubmit.disabled = true;
+        qSubmit.textContent = 'Отправляем…';
+
+        window.risLead.send(payload).then(function () {
+          if (window.risGoal) window.risGoal('quiz_submit');
+          qSummary.style.display = 'none';
+          qFinal.innerHTML =
+            '<h3>Заявка отправлена</h3>' +
+            '<p>Спасибо! Свяжемся с вами в рабочее время: Пн–Пт 10:00–18:00.</p>' +
+            '<a class="btn btn-primary" href="https://t.me/+79171647077" target="_blank" rel="noopener">Написать в Telegram</a>' +
+            '<a class="btn btn-ghost" href="tel:+79171647077">Позвонить</a>';
+        }).catch(function (error) {
+          const reason = String(error.message || error)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          qStatus.className = 'form-status is-visible is-error';
+          qStatus.innerHTML = 'Не удалось отправить. Напишите в ' +
+            '<a href="' + window.risLead.TELEGRAM + '" target="_blank" rel="noopener">Telegram</a> или позвоните ' +
+            '<a href="tel:' + window.risLead.PHONE + '">' + window.risLead.PHONE + '</a>.' +
+            '<br><span class="form-note">Причина: ' + reason + '</span>';
+        }).then(function () {
+          qSubmit.disabled = false;
+          qSubmit.textContent = oldText;
+        });
       });
 
       render();
