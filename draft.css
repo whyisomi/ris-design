@@ -164,13 +164,17 @@ section[id]{scroll-margin-top:90px}
 .project__link::after{content:" →";color:var(--accent-2)}
 
 .price-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.price-grid--3{grid-template-columns:repeat(3,1fr)}
 .price-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
 .price-card h3{margin:0 0 4px;font-size:20px}
 .price-card .price{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin:8px 0 2px}
 .price-card .price small{font-size:14px;font-weight:600;color:var(--muted)}
 .price-card .note{font-size:13px;color:var(--muted);margin:0 0 16px}
-.price-card .checks{flex:1}
+.price-card .checks{flex:1;align-content:start}
 .price-card .btn{margin-top:18px}
+.price-card .tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c5924a;background:#efe9df;border-radius:999px;padding:4px 10px;margin-bottom:12px}
+.promo-box{margin-top:20px;padding:18px 20px;border:1px solid #e8dcc9;border-radius:14px;background:#fdf6e9;font-size:15px}
+.promo-box b{font-size:17px}
 
 .faq{display:grid;gap:12px;max-width:860px}
 details{
@@ -264,7 +268,7 @@ details .answer p{margin:0}
   .nav{display:none}
   .mobile-menu-btn{display:flex}
   .grid,.projects{grid-template-columns:repeat(2,1fr)}
-  .steps,.grid-2,.price-grid{grid-template-columns:1fr}
+  .steps,.grid-2,.price-grid,.price-grid--3{grid-template-columns:1fr}
   .hero{padding:52px 0 60px}
   .cta-band{padding:34px 26px}
 }
